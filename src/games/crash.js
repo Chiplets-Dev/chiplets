@@ -1,4 +1,5 @@
 import { CRASH_CAP, multAt, msFor } from '../math/crash.js';
+import { payoutFor } from '../rules/common.js';
 import { startCrash, crashEnd, crashSettle, cashoutCrash } from '../rules/crash.js';
 
 const kit = window.Chiplets && window.Chiplets.__kit;
@@ -28,7 +29,7 @@ class ChipCrash extends ChipGame {
       'Crash',
       `<div class="crash"><canvas aria-hidden="true"></canvas><div class="big"><div class="m">1.00×</div><div class="s">Place a bet</div></div></div>`,
       `<div class="controls">${this.betField()}<button class="go" type="button">Bet</button></div>
-       <div class="row"><div class="field" style="flex:1"><label>Auto cash out ×</label><input class="auto" type="number" inputmode="decimal" min="1.01" step="0.01" placeholder="off" aria-label="Auto cash out multiplier"></div></div>`,
+       <div class="row"><div class="field"><label>Auto cash out ×</label><input class="auto" type="number" inputmode="decimal" min="1.01" step="0.01" placeholder="off" aria-label="Auto cash out multiplier"></div></div>`,
       `<div class="hist" aria-label="Recent rounds"></div>`,
       { auto: true },
     );
@@ -98,7 +99,7 @@ class ChipCrash extends ChipGame {
   syncGame() {
     const go = this.$('.go');
     const live = this.round && this.round.live;
-    go.textContent = live ? (this.round.cashing ? 'Cashing out…' : `Cash out ${fmt(Math.floor(this.round.bet * this.round.m))}`) : this.starting ? 'Starting…' : 'Bet';
+    go.textContent = live ? (this.round.cashing ? 'Cashing out…' : `Cash out ${fmt(payoutFor(this.round.bet, this.round.m))}`) : this.starting ? 'Starting…' : 'Bet';
     go.classList.toggle('cash', !!live);
     go.disabled = live ? !!this.round.cashing : this.cooling || !!this.starting;
     this.$('.bet').disabled = !!live;

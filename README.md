@@ -45,7 +45,7 @@ that. The games are casino-style and meant for adult audiences.
 | | Use it when |
 |---|---|
 | `https://chiplets.dev/v1/chiplets.js` | You want fixes automatically. Nothing within v1 will break your page. |
-| `https://chiplets.dev/v1.3.3/chiplets.js` | You want one exact version. Released files never change. |
+| `https://chiplets.dev/v1.3.4/chiplets.js` | You want one exact version. Released files never change. |
 | Your own server, or `npm install chiplets` | You'd rather not depend on chiplets.dev at all. |
 
 Self-hosting: run `npm run build` and serve the `dist/` folder; keep `games/` next to `chiplets.js`, or serve only
@@ -59,8 +59,8 @@ A script on your page can do anything your page can, so you shouldn't have to ta
 loader in `chiplets.js` adds each game's file without a hash):
 
 ```html
-<script src="https://chiplets.dev/v1.3.3/chiplets.all.js"
-        integrity="sha384-xSW//2msZ7bDGlORWmpEzQQp/h6QFOD8Lc5jbqt5OnLjaxafZkkQ7HJL0+cvGNCm"
+<script src="https://chiplets.dev/v1.3.4/chiplets.all.js"
+        integrity="sha384-ktEuIb+pU8b5pd/r8Hm28wonUwu+Xqs6X87Cy7wEKNNlEnn+dzp6fdxbrIY0eOai"
         crossorigin="anonymous" defer></script>
 ```
 
@@ -76,7 +76,7 @@ npm run verify     # builds dist/ and checks every file against integrity.json
 Then compare with what the server really sends:
 
 ```sh
-curl -s https://chiplets.dev/v1.3.3/chiplets.all.js | openssl dgst -sha384 -binary | openssl base64 -A
+curl -s https://chiplets.dev/v1.3.4/chiplets.all.js | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 **What the script does.**
@@ -86,14 +86,12 @@ curl -s https://chiplets.dev/v1.3.3/chiplets.all.js | openssl dgst -sha384 -bina
 - Storage: `localStorage` keys starting with `chiplets:` (the wallet, sound and turbo settings, a Mines round in
   progress). No cookies.
 - Page: it defines the `chip-*` elements, sets `window.Chiplets`, fires `chiplets:*` events, and adds one small
-  style element that reserves each game's height while it loads. Everything else stays inside shadow roots.
+  stylesheet that reserves each game's height while it loads. Everything else stays inside shadow roots.
 - Randomness: `crypto.getRandomValues`.
 
-**Content Security Policy.** Allow the script's origin in `script-src`. No `unsafe-eval` and no inline scripts are
-needed. Tested in Chromium under `script-src 'self'; style-src 'self'`: the games load, are styled and play. That
-policy does block the loading placeholder and a few inline `style` attributes (some option boxes lose their even
-widths) and the console reports it; add `'unsafe-inline'` to `style-src` to avoid that. Removing the last inline
-styles is planned.
+**Content Security Policy.** Allow the script's origin in `script-src`. No `unsafe-eval`, no inline scripts and
+(since 1.3.4) no inline styles are needed. Tested in Chromium under `script-src 'self'; style-src 'self'`: the games
+load, are styled and play, and nothing is blocked.
 
 ## The odds
 
@@ -107,8 +105,8 @@ Every game is tuned to return 99% of what's bet over the long run.
 | Crash | The chance of reaching x is 0.99 ÷ x, up to 1,000×. | 99% at any target |
 
 `test/math.test.mjs` proves these from the same tables the games use, and `Chiplets.odds.plinko(rows, risk)`
-returns a board's exact figure. One caveat: payouts are rounded down to 0.01 of a chip, so bets far below 1 chip
-return noticeably less. A minimum bet that removes this is planned.
+returns a board's exact figure. Payouts are rounded down to 0.01 of a chip, so the smallest bet is 1 chip: on a bet
+that size the rounding costs less than a hundredth of it.
 
 ## Events and API, briefly
 

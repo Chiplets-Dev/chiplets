@@ -1,3 +1,4 @@
+import { payoutFor } from '../rules/common.js';
 import { TILES, MINES_MIN, MINES_MAX, minesMult } from '../math/mines.js';
 import { startMines, revealMines, cashoutMines, minesView } from '../rules/mines.js';
 
@@ -35,7 +36,7 @@ class ChipMines extends ChipGame {
       'Mines',
       `<div class="grid">${Array.from({ length: TILES }, (_, i) => `<button class="tile" type="button" data-i="${i}" aria-label="Tile ${i + 1}" disabled></button>`).join('')}</div>`,
       `<div class="controls">${this.betField()}<button class="go" type="button">Start</button></div>
-       <div class="row"><div class="field" style="flex:1"><label>Mines</label><select class="mines">${mineOpts}</select></div></div>`,
+       <div class="row"><div class="field"><label>Mines</label><select class="mines">${mineOpts}</select></div></div>`,
       `<div class="stat"><span>Next tile <b class="nx">—</b></span><span>Cash out <b class="co">—</b></span></div>`,
       { tools: `<button class="pill" type="button" data-tool="random" disabled title="Reveal a random tile">🎲 Random tile</button>` },
     );
@@ -92,7 +93,7 @@ class ChipMines extends ChipGame {
   syncGame() {
     const live = !!this.game;
     const go = this.$('.go');
-    go.textContent = live ? (this.game.open.length ? `Cash out ${fmt(Math.floor(this.game.bet * this.mult(this.game.open.length)))}` : 'Pick a tile') : 'Start';
+    go.textContent = live ? (this.game.open.length ? `Cash out ${fmt(payoutFor(this.game.bet, this.mult(this.game.open.length)))}` : 'Pick a tile') : 'Start';
     go.classList.toggle('cash', live && this.game.open.length > 0);
     go.disabled = !!this.asking || (live && !this.game.open.length) || (!live && this.cooling);
     this.$('.mines').disabled = live;

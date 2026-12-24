@@ -46,5 +46,13 @@
     "games/mines.js": "sha384-b7nhywuWdhl5vOZwJ94iyTtIvipv62WV3+NkM/n2pg1BVyxuNbzc7Y0vi7oX5vON",
     "games/plinko.js": "sha384-xl2UI2+YOhn2G1EMBiU+7ciLMRerRpi/ov45VbCZ7ik1a79nAAAFlA4SVQhGyAYG",
     "games/slots.js": "sha384-N6pKxm7B1GiYlRZafwyu2nqGuL0TJrbmMpYCQ85A0gPKYH2lELQ/fIiFKGBqc+aU"
+  },
+  "1.3.4": {
+    "chiplets.all.js": "sha384-ktEuIb+pU8b5pd/r8Hm28wonUwu+Xqs6X87Cy7wEKNNlEnn+dzp6fdxbrIY0eOai",
+    "chiplets.js": "sha384-Xk/ebngltPlUwPslvmBIXZ2O5jAZpBUMYWhqz8jJvflBdcD6r91ViroeJCdmJXX8",
+    "games/crash.js": "sha384-+yay3tMcG5fDNeHaSHa7S16oo7EPJtEB18onvf1+X0KOKbwOtTOiRqCo1oqoLLkD",
+    "games/mines.js": "sha384-f26oRdhYzgAm0KyB+IewkXL34CreSUK+XeSVpDk6pD+goEpB430u7oLaPrOYA7Sp",
+    "games/plinko.js": "sha384-eEApqDNeWmcMJ+SXX4d1GczUoAJd7LJ1Y/ggxcdvCaQ6mZjqpTerc3Ed/SXjOS2+",
+    "games/slots.js": "sha384-EIdn18G2VdTwY9sdy2zdXLrcpVwJcKxngN2N76OC+CDm8iov1GaIzfI+WcrYYVUB"
   }
 }

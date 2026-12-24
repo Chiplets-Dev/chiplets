@@ -1,4 +1,5 @@
 import { cfg } from './config.js';
+import { MIN_BET } from '../rules/common.js';
 import { bus } from './wallet.js';
 import { money } from './engine.js';
 import { fmt, esc, glyph, makeSheet } from './util.js';
@@ -41,6 +42,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--chip-accent);o
 .stage{background:var(--chip-panel);border:1px solid var(--chip-line);border-radius:calc(var(--chip-radius) - 6px);position:relative;overflow:hidden}
 .controls{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.row>.field{flex:1 1 auto}
 .field{display:flex;align-items:center;background:var(--chip-panel);border:1px solid var(--chip-line);border-radius:12px;padding:0 4px 0 10px;min-width:0}
 .field:focus-within{border-color:color-mix(in srgb,var(--chip-accent) 70%,transparent)}
 .field label{font-size:11px;font-weight:700;color:var(--chip-muted);text-transform:uppercase;letter-spacing:.06em;margin-right:6px;white-space:nowrap}
@@ -224,13 +226,14 @@ export class ChipGame extends HTMLElement {
 
     const bet = this.$('.bet');
     if (bet) {
-      bet.value = this.getAttribute('bet') || cfg.bet;
+      const least = (v) => Math.max(MIN_BET / 100, v);
+      bet.value = least(+this.getAttribute('bet') || cfg.bet);
       this.$$('[data-bet]').forEach((b) =>
         b.addEventListener('click', () => {
           const v = +bet.value || 0;
           const k = b.dataset.bet;
           bet.value =
-            k === 'half' ? Math.max(0.01, +(v / 2).toFixed(2)) : k === 'double' ? +(v * 2).toFixed(2) : +(money.cents / 100).toFixed(2);
+            least(k === 'half' ? +(v / 2).toFixed(2) : k === 'double' ? +(v * 2).toFixed(2) : +(money.cents / 100).toFixed(2));
           this.paintBalance();
         }),
       );
@@ -239,7 +242,7 @@ export class ChipGame extends HTMLElement {
   }
 
   betField() {
-    return `<div class="field"><label>Bet</label><input class="bet" type="number" inputmode="decimal" min="0.01" step="any" aria-label="Bet amount">
+    return `<div class="field"><label>Bet</label><input class="bet" type="number" inputmode="decimal" min="1" step="any" aria-label="Bet amount">
       <button class="mini" type="button" data-bet="half" aria-label="Half bet">½</button><button class="mini" type="button" data-bet="double" aria-label="Double bet">2×</button><button class="mini" type="button" data-bet="max" aria-label="Bet everything">Max</button></div>`;
   }
 
@@ -324,7 +327,7 @@ export class ChipGame extends HTMLElement {
       this.$('.bal').firstElementChild.outerHTML = glyph(this.icon);
     }
     this.$('.cur').textContent = this.currency;
-    this.$('.refill').hidden = !(c < Math.max(1, this.betCents() || 100) && c < cfg.start * 100) || !!this.busy || !!this.autoRun;
+    this.$('.refill').hidden = !(c < Math.max(MIN_BET, this.betCents()) && c < cfg.start * 100) || !!this.busy || !!this.autoRun;
     this.sync();
   }
 
@@ -521,6 +524,10 @@ export class ChipGame extends HTMLElement {
   take(bet) {
     if (!bet) {
       this.say('Enter a bet.');
+      return false;
+    }
+    if (bet < MIN_BET) {
+      this.say(`The smallest bet is ${fmt(MIN_BET)}.`);
       return false;
     }
     if (bet > money.cents) {

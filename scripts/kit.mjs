@@ -1,7 +1,11 @@
 // Bundles the kit: the core script, one file per game, and everything in one file. Shared by this repository's
 // build and by the public repository's (scripts/export-public.mjs copies this file there), so both produce the
 // same bytes from the same source.
+import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
+
+// A file's subresource-integrity hash, as it goes in a script tag's integrity attribute.
+export const sri = (bytes) => `sha384-${createHash('sha384').update(bytes).digest('base64')}`;
 
 export const GAMES = ['slots', 'plinko', 'mines', 'crash'];
 export const banner = (version) => `/*! Chiplets v${version} · play-money casino games for any website · https://chiplets.dev · MIT */`;

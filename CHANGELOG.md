@@ -3,6 +3,17 @@
 Every version is also served pinned at `https://chiplets.dev/v<version>/chiplets.js` and never changes.
 `/v1/chiplets.js` always points at the newest 1.x. The same paths on chiplets.win serve the same files, forever.
 
+## 1.3.4 — Small print
+- The smallest bet is now 1 chip. Payouts are whole hundredths of a chip, rounded down, and on a tiny bet that
+  rounding ate most of the win: Plinko at 0.01 chips gave back about 24%, not 99%. The ½ button stops at 1, and a
+  `bet` or `data-bet` below 1 starts at 1.
+- Fixed: some wins paid a cent short (1 chip at 1.13× paid 1.12), because computers store 1.13 as a hair less.
+- Refill is always on offer when less than 1 chip is left.
+- Works under a strict Content Security Policy with nothing blocked: the loading placeholder and the last inline
+  styles moved into constructed stylesheets.
+- Plinko's Rows, Risk and Balls boxes share their row by what's in them, with the labels on top on narrow cards, so
+  "Medium" is no longer cut off and the three stay on one line on phones.
+
 ## 1.3.3 — Better guests on other sites
 Found by the first embed on someone else's page (a radio station's "play while you listen" corner):
 - Keys stay in the game: Space and Enter on a game's buttons, and anything typed into its bet box, no longer reach

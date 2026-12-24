@@ -12,6 +12,11 @@ class ChipPlinko extends ChipGame {
   static game = 'plinko';
   static autoParallel = true; // autoplay keeps dropping while earlier balls are still falling
 
+  static css = `
+/* Three boxes in a row: on a narrow card the labels go on top, so "Medium" isn't cut off. */
+@container (max-width:460px){.opts{flex-wrap:nowrap}.opts .field{flex-direction:column;align-items:stretch;padding:7px 4px 0 10px}.opts .field select{flex:none;padding:3px 0 7px}}
+`;
+
   build() {
     this.rows = Math.min(ROWS_MAX, Math.max(ROWS_MIN, +this.getAttribute('rows') || 12));
     this.risk = RISKS.includes(this.getAttribute('risk')) ? this.getAttribute('risk') : 'medium';
@@ -27,9 +32,9 @@ class ChipPlinko extends ChipGame {
       'Plinko',
       `<canvas aria-label="Plinko board"></canvas>`,
       `<div class="controls">${this.betField()}<button class="go" type="button">Drop</button></div>
-       <div class="row"><div class="field" style="flex:1"><label>Rows</label><select class="rows">${rowOpts}</select></div>
-       <div class="field" style="flex:1"><label>Risk</label><select class="risk">${riskOpts}</select></div>
-       <div class="field" style="flex:1"><label>Balls</label><select class="count" aria-label="Balls per drop"><option>1</option><option>5</option><option>10</option></select></div></div>`,
+       <div class="row opts"><div class="field"><label>Rows</label><select class="rows">${rowOpts}</select></div>
+       <div class="field"><label>Risk</label><select class="risk">${riskOpts}</select></div>
+       <div class="field"><label>Balls</label><select class="count" aria-label="Balls per drop"><option>1</option><option>5</option><option>10</option></select></div></div>`,
       '',
       { turbo: true, auto: true },
     );

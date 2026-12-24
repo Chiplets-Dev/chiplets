@@ -1,7 +1,7 @@
 // The round rules both the browser and the server run. Run: npm run test:math
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RuleError, checkBet } from '../src/rules/common.js';
+import { RuleError, checkBet, payoutFor, MIN_BET } from '../src/rules/common.js';
 import { playSlots } from '../src/rules/slots.js';
 import { playPlinko } from '../src/rules/plinko.js';
 import { startMines, revealMines, cashoutMines, minesView } from '../src/rules/mines.js';
@@ -28,7 +28,23 @@ test('bets: whole cents, within the limit, within the balance', () => {
   throwsCode(() => checkBet(1.5, 100), 'bet');
   throwsCode(() => checkBet(101, 100), 'balance');
   throwsCode(() => checkBet(500, 10_000, 400), 'bet');
+  throwsCode(() => checkBet(99, 10_000), 'bet'); // less than one chip
   checkBet(100, 100);
+});
+
+test('a whole-chip bet at a two-decimal multiplier pays to the cent', () => {
+  assert.equal(payoutFor(100, 1.13), 113);
+  assert.equal(payoutFor(100, 0.29), 29);
+  assert.equal(payoutFor(333, 0.5), 166); // still rounds down
+  for (let chips = 1; chips <= 100_000; chips += 37) {
+    for (const h of [10, 29, 57, 113, 260, 1005, 99_999, 100_000]) assert.equal(payoutFor(chips * 100, h / 100), chips * h);
+  }
+});
+
+test('rounding down to whole cents never costs more than 1% of a bet the rules allow', () => {
+  for (let bet = MIN_BET; bet < MIN_BET + 400; bet++) {
+    for (const m of [0.1, 0.33, 0.41, 0.74, 1.07, 1.6, 2.97]) assert.ok(bet * m - payoutFor(bet, m) < bet / 100 + 1e-9, `${bet} at ${m}×`);
+  }
 });
 
 test('slots: a long simulated session returns about 99%', () => {

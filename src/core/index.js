@@ -27,12 +27,18 @@ if (window.Chiplets && window.Chiplets.version) {
   // Reserve about the right amount of room while a game's file loads, so the page doesn't jump.
   // Heights measured at 300–560px wide: roughly a fixed part plus a share of the width.
   const HOLD = { slots: [518, 17.7], plinko: [346, 67.1], mines: [367, 81], crash: [368, 40.2] };
-  const hold = document.createElement('style');
-  hold.textContent = GAMES.map((g) => {
+  const holdCss = GAMES.map((g) => {
     const [px, pct] = HOLD[g] || [420, 0];
     return `chip-${g}:not(:defined){display:block;max-width:560px;border-radius:18px;background:rgba(127,127,127,.07);padding-bottom:${px}px}chip-${g}:not(:defined)::before{content:"";display:block;padding-top:${pct}%}`;
   }).join('');
-  (document.head || document.documentElement).append(hold);
+  // A constructed sheet, like the games' own, so a page whose style policy bans inline styles gets it too.
+  const holdSheet = makeSheet(holdCss);
+  if (holdSheet && document.adoptedStyleSheets) document.adoptedStyleSheets = [...document.adoptedStyleSheets, holdSheet];
+  else {
+    const hold = document.createElement('style');
+    hold.textContent = holdCss;
+    (document.head || document.documentElement).append(hold);
+  }
 
   window.Chiplets = {
     version: VERSION,

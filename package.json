@@ -1,6 +1,6 @@
 {
   "name": "chiplets",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "description": "Play-money casino games for any website: Slots, Plinko, Mines and Crash as drop-in web components.",
   "keywords": ["web-components", "custom-elements", "games", "plinko", "slots", "mines", "crash", "play-money", "embed"],
   "license": "MIT",
